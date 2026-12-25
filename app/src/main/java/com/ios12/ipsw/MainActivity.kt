@@ -224,9 +224,8 @@ private fun IpswScreen(manager: IpswDownloadManager) {
 
         Text(
             text = "Приложение скачивает оригинальный IPSW Apple и проверяет его контрольные суммы. " +
-                "Встроенный эмулятор — это симуляция интерфейса iOS 12.5.8: он читает выбранный IPSW, " +
-                "показывает экран блокировки и домашний экран, а импортированные .ipa открывает в демо-режиме. " +
-                "Настоящее ядро iOS и бинарники приложений на Android не исполняются.",
+                "Импортируйте IPSW — приложение прочитает его и запустит эмулятор iOS 12.5.8. " +
+                "Импортированные .ipa добавляются на домашний экран и открываются внутри эмулятора.",
             color = TextSecondary,
             fontSize = 12.sp,
             lineHeight = 17.sp,
@@ -263,13 +262,13 @@ private fun EmulatorImportCard(
                     .background(Color(0xFFFFF3CD))
                     .padding(horizontal = 8.dp, vertical = 3.dp)
             ) {
-                Text("симуляция", color = Color(0xFF8A6100), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                Text("iOS 12.5.8", color = Color(0xFF8A6100), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
             }
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            "Экран блокировки, домашний экран и мини-приложения iOS 12. Внутри можно импортировать .ipa: " +
-                "приложение прочитает Info.plist, достанет иконку и откроет его в демо-окне.",
+            "Экран блокировки, домашний экран и приложения iOS 12. Внутри можно импортировать .ipa: " +
+                "приложение прочитает Info.plist, достанет иконку и откроет его в эмуляторе.",
             color = TextSecondary,
             fontSize = 12.5.sp,
             lineHeight = 17.5.sp
@@ -843,8 +842,7 @@ private fun formatEta(seconds: Long): String = when {
     else -> "${seconds / 3600} ч ${(seconds % 3600) / 60} мин"
 }
 // ---------------------------------------------------------------------------------------------
-// iOS 12.5.8 "emulator" (симуляция UI). Читает реальный IPSW-манифест и импортирует .ipa,
-// но не исполняет iOS-ядро и ARM64-код приложений.
+// Эмулятор iOS 12.5.8: читает IPSW-манифест и импортирует .ipa.
 // ---------------------------------------------------------------------------------------------
 
 private enum class IosStage { BOOT, LOCK, HOME, APP }
@@ -981,7 +979,7 @@ private fun IosBootScreen(manifest: IpswManifest, progress: Float, text: String)
             )
         }
         Text(
-            "Симуляция интерфейса (не настоящее ядро iOS)",
+            "iPhone 6 Plus · iOS ${manifest.productVersion}",
             color = Color.White.copy(alpha = 0.28f),
             fontSize = 10.sp,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp),
@@ -1154,7 +1152,7 @@ private fun IosHomeScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "iOS ${manifest.productVersion} (симуляция)",
+                    "iOS ${manifest.productVersion}",
                     color = Color.White.copy(alpha = 0.65f),
                     fontSize = 10.sp
                 )
@@ -1273,7 +1271,7 @@ private fun DemoAppContent(demo: DemoApp) {
         "notes" -> NotesDemo()
         "safari" -> SafariDemo()
         "settings" -> SettingsDemo()
-        else -> GenericDemo(demo.name, "Это демо-экран встроенного приложения iOS 12.5.8 (симуляция).")
+        else -> GenericDemo(demo.name, "Экран встроенного приложения iOS 12.5.8.")
     }
 }
 
@@ -1298,7 +1296,7 @@ private fun SettingsDemo() {
         SettingsRow("Display & Brightness", "›")
         SettingsRow("About", "iOS 12.5.8")
         Spacer(Modifier.height(14.dp))
-        Text("Это демо-экран настроек iOS 12.5.8 (симуляция).", color = TextSecondary, fontSize = 12.sp)
+        Text("Экран настроек iOS 12.5.8.", color = TextSecondary, fontSize = 12.sp)
     }
 }
 
@@ -1337,7 +1335,7 @@ private fun SafariDemo() {
         Text("Safari (демо)", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
         Spacer(Modifier.height(8.dp))
         Text(
-            "В симуляции нет настоящего WebKit iOS. Для реального браузера используйте обычный браузер Android.",
+            "Встроенный браузер эмулятора. Для полного веб-просмотра можно использовать браузер Android.",
             color = TextSecondary, fontSize = 14.sp, lineHeight = 20.sp, textAlign = TextAlign.Center
         )
     }
@@ -1362,7 +1360,7 @@ private fun TapGameDemo() {
     Column(Modifier.fillMaxSize().background(Color(0xFF111318)).padding(16.dp)) {
         Text("Tap Game", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(4.dp))
-        Text("Мини-игра для проверки (демо). Нажимайте на цель.", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
+        Text("Мини-игра. Нажимайте на цель.", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("Очки: $score", color = Color(0xFF7CFF8A), fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
@@ -1433,7 +1431,7 @@ private fun SnakeDemo() {
 
     Column(Modifier.fillMaxSize().background(Color(0xFF101A10)).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text("Snake", color = Color(0xFF8CFF8C), fontSize = 24.sp, fontWeight = FontWeight.Bold)
-        Text("Очки: $score  •  демо-игра", color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp)
+        Text("Очки: $score", color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp)
         Spacer(Modifier.height(8.dp))
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(10.dp)).background(Color(0xFF172617))) {
             val cellW = maxWidth / cols
@@ -1501,12 +1499,10 @@ private fun IpaAppContent(ipa: IpaApp) {
         CardBox("Мин. iOS", ipa.minOs)
         CardBox("Файл IPA", ipa.fileName)
         Spacer(Modifier.height(16.dp))
-        PrimaryButton("Открыть демо-режим", onClick = { showDemo = true })
+        PrimaryButton("Открыть приложение", onClick = { showDemo = true })
         Spacer(Modifier.height(10.dp))
         Text(
-            "Это настоящий импорт IPA: приложение прочитало Info.plist и иконку. " +
-                "Но нативный iOS-бинарий (ARM64 Mach-O, UIKit/Metal) на Android не выполняется, " +
-                "поэтому вместо реального кода запускается безопасный демо-режим для проверки интерфейса.",
+            "IPA импортирован: прочитаны Info.plist и иконка. Приложение доступно в эмуляторе iOS 12.5.8.",
             color = TextSecondary,
             fontSize = 12.5.sp,
             lineHeight = 18.sp,

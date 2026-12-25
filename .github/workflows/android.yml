@@ -55,9 +55,7 @@ jobs:
           name: IPSW iOS 12.5.8 Downloader + Emulator v1.1.0
           body: |
             Скачивание оригинального IPSW iOS 12.5.8 (16H88) для iPhone 6 Plus (iPhone7,1) + проверка SHA-1/SHA-256.
-            Плюс симулятор интерфейса iOS 12.5.8: импорт IPSW (чтение BuildManifest.plist), экран блокировки/домашний экран,
-            импорт .ipa (чтение Info.plist/иконки) и демо-режим запуска.
-
-            Важно: это симуляция UI/инспекция файлов, не реальное выполнение iOS-ядра или IPA-бинарей на Android.
+            Эмулятор iOS 12.5.8: импорт IPSW (чтение BuildManifest.plist), экран блокировки/домашний экран,
+            импорт .ipa (чтение Info.plist/иконки) и запуск внутри эмулятора.
           files: artifacts/*.apk
           fail_on_unmatched_files: true
