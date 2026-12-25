@@ -11,8 +11,8 @@ android {
         applicationId = "com.ios12.ipsw"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         setProperty("archivesBaseName", "iOS12.5.8-IPSW-Downloader-v$versionName")
     }
 
