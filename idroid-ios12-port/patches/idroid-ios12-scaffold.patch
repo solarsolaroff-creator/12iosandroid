@@ -1,0 +1,84 @@
+diff --git a/app/src/dev/idroid/panel/Device.java b/app/src/dev/idroid/panel/Device.java
+index 27839d1..b7bfcb9 100644
+--- a/app/src/dev/idroid/panel/Device.java
++++ b/app/src/dev/idroid/panel/Device.java
+@@ -98,7 +98,21 @@ enum Device {
+             new String[] {"e5684ea174d0f327dbd3b8ecb297520eb0aa24f6d6d0a79facce1273800e80b3.aea"},
+             new long[] {4966055936L},
+             new long[] {11_990_000_000L, 0L, 10_000_000L, 10_000_000L, 300_000_000L},
+-            26_000_000_000L, 16f / 9f, 3840);
++            26_000_000_000L, 16f / 9f, 3840),
++    /** iPhone 6 Plus (n56ap): iOS 12.5.8 (16H88). Legacy HFS+ DMG IPSW (no AEA/cryptex). Port target. */
++    IPHONE6P_IOS12("iPhone7,1", "iPhone 6 Plus", "iPhone", "iOS", "12.5.8", "16H88", "iphone6p-ios12",
++            "https://updates.cdn-apple.com/2026WinterFCS/fullrestores/047-28560/F34191C2-8CF5-4B8F-BCFB-2BDEEC68D668/"
++                    + "iPhone_5.5_12.5.8_16H88_Restore.ipsw",
++            3185161646L,
++            new String[] {
++                    "Firmware/all_flash/DeviceTree.n56ap.im4p",
++                    "038-87140-057.dmg"
++            },
++            // ZIP compressed sizes (DeviceTree deflated, OS DMG stored)
++            new long[] {22225L, 3028966069L},
++            // installWeights: system, cryptex(unused), cache, registry, data (rough)
++            new long[] {3_028_966_069L, 0L, 10_000_000L, 10_000_000L, 300_000_000L},
++            12_000_000_000L, 1080f / 1920f, 1080);
+ 
+     /** The model, as fwprep's `-device` takes it, and what the guide calls the device and its system. */
+     final String model, name, kind, system, version, build;
+@@ -152,7 +166,7 @@ enum Device {
+      * of the App Store's kind, and room for iDroid's own daemons, which are built for it.
+      */
+     boolean ios() {
+-        return this == PHONE || this == PAD;
++        return this == PHONE || this == PAD || this == IPHONE6P_IOS12;
+     }
+ 
+     /** Whether the device runs tvOS, as an Apple TV and a HomeView do. */
+diff --git a/tools/fwprep/identity.go b/tools/fwprep/identity.go
+index a08b93e..e02043d 100644
+--- a/tools/fwprep/identity.go
++++ b/tools/fwprep/identity.go
+@@ -28,6 +28,8 @@ var panels = map[string][3]int{
+ 	"MacBookAir10,1": {2560, 1600, 227}, // MacBook Air 13" M1
+ 	// iPad mini (6th generation)
+ 	"iPad14,1": {1488, 2266, 326}, "iPad14,2": {1488, 2266, 326},
++	// iPhone 6 Plus (iOS 12.5.8 target port)
++	"iPhone7,1": {1080, 1920, 401},
+ }
+ 
+ // writeIdentity writes or removes the identity beside the registry in dir, which is
+@@ -53,6 +55,8 @@ func writeIdentity(dir string, dt *dtNode) error {
+ 		lines = append(lines, "hostname=Apple-TV")
+ 	} else if strings.HasPrefix(model, "Mac") {
+ 		lines = append(lines, "hostname=Mac")
++	} else if strings.HasPrefix(model, "iPhone") {
++		lines = append(lines, "hostname=iPhone")
+ 	}
+ 	if strings.HasPrefix(model, "iPad") {
+ 		lines = append(lines, "hostname=iPad")
+diff --git a/tools/fwprep/install.go b/tools/fwprep/install.go
+index 06b0bc7..fe87bf5 100644
+--- a/tools/fwprep/install.go
++++ b/tools/fwprep/install.go
+@@ -76,6 +76,21 @@ var firmwares = map[string]firmwareSet{
+ 		ota:        "e5684ea174d0f327dbd3b8ecb297520eb0aa24f6d6d0a79facce1273800e80b3.aea",
+ 		otaSize:    4966055936,
+ 	},
++	// iPhone 6 Plus: iOS 12.5.8 (16H88). Legacy IPSW layout (HFS+ DMG, no AEA/cryptex).
++	// NOTE: install/openAPFSVolumeByRole path is modern-APFS specific; iOS 12 needs HFS+ handling.
++	"iPhone7,1": {
++		ipswSize:       3185161646,
++		systemImage:    "038-87140-057.dmg", // OS rootfs (BuildManifest: OS)
++		systemSize:     3028966069,
++		cryptexImage:   "",
++		cryptexSize:    0,
++		appCryptexImage: "",
++		appCryptexSize:  0,
++		deviceTree:     "DeviceTree.n56ap.im4p",
++		deviceTreeSize: 120117,
++		ota:            "",
++		otaSize:        0,
++	},
+ }
+ 
+ // members are what install reads of the firmware's IPSW, the device tree first; the
