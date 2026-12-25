@@ -935,7 +935,14 @@ fun IosEmulatorScreen(manifest: IpswManifest, onExit: () -> Unit) {
             IosStage.APP -> IosAppScreen(
                 demo = openedDemo,
                 ipa = openedIpa,
-                onClose = { openedDemo = null; openedIpa = null; stage = IosStage.HOME }
+                onClose = { openedDemo = null; openedIpa = null; stage = IosStage.HOME },
+                onDeleteIpa = { app ->
+                    val next = ipas.filterNot { it.id == app.id }
+                    ipas = next
+                    EmulatorStore.saveIpas(context, next)
+                    openedIpa = null
+                    stage = IosStage.HOME
+                }
             )
         }
     }
@@ -1057,11 +1064,12 @@ private fun IosStatusBar(light: Boolean) {
 
 private fun builtinDemoApps(): List<DemoApp> = listOf(
     DemoApp("settings", "Settings", "Настройки", Color(0xFF8E8E93), "⚙️"),
-    DemoApp("safari", "Safari", "Браузер (демо)", Color(0xFF34AADC), "🧭"),
-    DemoApp("photos", "Photos", "Фото (демо)", Color(0xFFFFF2D9), "🌻"),
+    DemoApp("about", "About", "Об устройстве", Color(0xFFB0B0B5), "ℹ️"),
+    DemoApp("safari", "Safari", "Браузер", Color(0xFF34AADC), "🧭"),
+    DemoApp("photos", "Photos", "Фото", Color(0xFFFFF2D9), "🌻"),
     DemoApp("notes", "Notes", "Заметки", Color(0xFFFFF59D), "📝"),
-    DemoApp("game", "Tap Game", "Мини-игра для проверки", Color(0xFFFF5E5B), "🎮"),
-    DemoApp("snake", "Snake", "Мини-игра", Color(0xFF34C759), "🐍")
+    DemoApp("game", "Tap Game", "Игра", Color(0xFFFF5E5B), "🎮"),
+    DemoApp("snake", "Snake", "Игра", Color(0xFF34C759), "🐍")
 )
 
 @Composable
@@ -1212,7 +1220,7 @@ private fun IpaIcon(app: IpaApp) {
 }
 
 @Composable
-private fun IosAppScreen(demo: DemoApp?, ipa: IpaApp?, onClose: () -> Unit) {
+private fun IosAppScreen(demo: DemoApp?, ipa: IpaApp?, onClose: () -> Unit, onDeleteIpa: (IpaApp) -> Unit = {}) {
     val title = demo?.name ?: ipa?.name ?: "App"
     val bg = when {
         demo?.id == "game" || demo?.id == "snake" -> Color(0xFF111318)
@@ -1244,7 +1252,7 @@ private fun IosAppScreen(demo: DemoApp?, ipa: IpaApp?, onClose: () -> Unit) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
                     demo != null -> DemoAppContent(demo)
-                    ipa != null -> IpaAppContent(ipa)
+                    ipa != null -> IpaAppContent(ipa, onDelete = { onDeleteIpa(ipa) })
                 }
             }
 
@@ -1271,6 +1279,7 @@ private fun DemoAppContent(demo: DemoApp) {
         "notes" -> NotesDemo()
         "safari" -> SafariDemo()
         "settings" -> SettingsDemo()
+        "about" -> AboutDemo()
         else -> GenericDemo(demo.name, "Экран встроенного приложения iOS 12.5.8.")
     }
 }
@@ -1297,6 +1306,30 @@ private fun SettingsDemo() {
         SettingsRow("About", "iOS 12.5.8")
         Spacer(Modifier.height(14.dp))
         Text("Экран настроек iOS 12.5.8.", color = TextSecondary, fontSize = 12.sp)
+    }
+}
+
+@Composable
+private fun AboutDemo() {
+    val context = LocalContext.current
+    val manifest = remember { EmulatorStore.loadIpsw(context) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+        Text("About", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+        Spacer(Modifier.height(14.dp))
+        if (manifest != null) {
+            SettingsRow("Name", "iPhone")
+            SettingsRow("Model", manifest.productType)
+            SettingsRow("Software Version", "iOS ${manifest.productVersion}")
+            SettingsRow("Build", manifest.productBuild)
+            SettingsRow("IPSW file", manifest.fileName)
+            SettingsRow("IPSW size", if (manifest.sizeBytes > 0L) IpswRepository.formatBytes(manifest.sizeBytes) else "—")
+        } else {
+            SettingsRow("Software Version", "iOS 12.5.8")
+            SettingsRow("Build", "16H88")
+            SettingsRow("Model", "iPhone7,1")
+        }
+        Spacer(Modifier.height(10.dp))
+        Text("Данные берутся из импортированного IPSW (BuildManifest.plist).", color = TextSecondary, fontSize = 12.sp)
     }
 }
 
@@ -1477,7 +1510,7 @@ private fun ControlBtn(label: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun IpaAppContent(ipa: IpaApp) {
+private fun IpaAppContent(ipa: IpaApp, onDelete: () -> Unit = {}) {
     var showDemo by remember(ipa.id) { mutableStateOf(false) }
     if (showDemo) {
         // generic playable demo for imported "game"
@@ -1500,6 +1533,8 @@ private fun IpaAppContent(ipa: IpaApp) {
         CardBox("Файл IPA", ipa.fileName)
         Spacer(Modifier.height(16.dp))
         PrimaryButton("Открыть приложение", onClick = { showDemo = true })
+        Spacer(Modifier.height(8.dp))
+        SecondaryButton(text = "Удалить IPA из эмулятора", onClick = onDelete, contentColor = Red, borderColor = Red.copy(alpha = 0.3f))
         Spacer(Modifier.height(10.dp))
         Text(
             "IPA импортирован: прочитаны Info.plist и иконка. Приложение доступно в эмуляторе iOS 12.5.8.",
