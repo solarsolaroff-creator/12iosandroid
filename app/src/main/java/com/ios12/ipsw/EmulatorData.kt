@@ -243,7 +243,7 @@ object IpswFileReader {
 object IpaFileReader {
 
     /**
-     * Читает .ipa (это zip): находит Payload/*.app/Info.plist, разбирает его (binary или XML plist),
+     * Читает .ipa (это zip): находит Payload/<name>.app/Info.plist, разбирает его (binary или XML plist),
      * вытаскивает имя, bundle id, версию, минимальную iOS и иконку приложения.
      */
     fun read(context: Context, uri: Uri, onStage: (String) -> Unit): IpaApp {
@@ -252,7 +252,7 @@ object IpaFileReader {
         onStage("Открываем .ipa…")
 
         val firstPass = resolver.openInputStream(uri)?.use { input -> findInfoPlist(input, onStage) }
-            ?: throw IOException("В .ipa не найден Payload/*.app/Info.plist — это не IPA-архив")
+            ?: throw IOException("В .ipa не найден Payload/<name>.app/Info.plist — это не IPA-архив")
         val appDir = firstPass.first
         val pl = firstPass.second
         val plist = parsePlist(pl)
